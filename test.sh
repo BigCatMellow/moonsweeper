@@ -1,53 +1,54 @@
 #!/usr/bin/env bash
-set -eu
+set -euo pipefail
 cd "$(dirname "$0")"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 export HOME=$tmp
-src="$tmp/test game"
-meta="$src/MoonSweepers_Data/il2cpp_data/Metadata"
-mkdir -p "$meta" "$tmp/bin"
+src="$tmp/Moon Sweepers"
+acf=$tmp/appmanifest_5335510.acf
+mkdir -p "$tmp/bin" "$src/MoonSweepers_Data/il2cpp_data/Metadata"
+for f in MoonSweepers.exe GameAssembly.dll MoonSweepers_Data/il2cpp_data/Metadata/global-metadata.dat; do echo fixture > "$src/$f"; done
 reject() {
-    if bash moon.sh "$@" >"$tmp/log" 2>&1; then echo "Unexpected success: $1"; exit 1; fi
-    grep -q "$reason" "$tmp/log"
+    if bash moon.sh "$@" > "$tmp/out" 2>&1; then echo "Unexpected success: $1"; exit 1; fi
+    grep -Fq "$reason" "$tmp/out"
 }
-reason='Missing MoonSweepers' reject game "$src"
-touch "$src/MoonSweepers.exe" "$src/GameAssembly.dll" "$meta/global-metadata.dat"
-reason='Build mismatch' reject game "$src"
+printf '"appid" "5335510"\n"buildid" "26317497"\n' > "$acf"
+reason='Unexpected buildid' reject prepare "$src" "$acf"
+sed -i s/26317497/27596448/ "$acf"
+bash moon.sh game "$src" "$acf"
 touch "$src/version.dll"
-reason='clean copy' reject game "$src"
+reason='unmodified' reject game "$src" "$acf"
 rm "$src/version.dll"
-# Fake external programs for control-flow tests only. Never call a real Docker engine.
 cat > "$tmp/bin/docker" <<'MOCK'
 #!/bin/bash
-case "$1" in
-    context) echo unix:///var/run/docker.sock ;;
-    info) echo 'linux x86_64' ;;
-    compose) echo "$*" >> "$HOME/calls" ;;
-    *) exit 1 ;;
+echo "$*" >> "$HOME/calls"
+case $1 in
+ context) echo unix:///var/run/docker.sock ;;
+ info) echo 'linux x86_64' ;;
 esac
 MOCK
-echo 'echo 14f711a6a3b1b7cd803a03f85cc6c6201c5b546ab9b90329533f5cb8ae2e7f13' > "$tmp/bin/sha256sum"
-echo 'if [[ $3 == rev-parse ]]; then echo 5132f8a5e755da84b3eb62279f32c951badf972d; fi' > "$tmp/bin/git"
+cat > "$tmp/bin/curl" <<'MOCK'
+#!/bin/bash
+case ${!#} in
+ *.sha256) sha256sum "$HOME/bundle.zip" > "${!#}" ;;
+ *) cp "$HOME/bundle.zip" "${!#}" ;;
+esac
+MOCK
+echo 'echo 1000' > "$tmp/bin/id"
 chmod +x "$tmp/bin/"*
 export PATH="$tmp/bin:$PATH"
-unset DOCKER_HOST
-reason='Wrong metadata' reject game "$src"
-printf '\xaf\x1b\xb1\xfa\x6c\x00\x00\x00' > "$meta/global-metadata.dat"
-bash moon.sh game "$src"
-DOCKER_HOST=tcp://invalid reason='local Docker socket' reject check
-repo=$HOME/.local/share/moon-private-trial/upstream
-mkdir -p "$repo"
-echo MOON_ALLOWED_STEAM_IDS= > "$repo/.server.env"
-reason='Existing configuration' reject prepare "$src"
-reason='Missing allowlist' reject start
-! grep -q 'up -d' "$tmp/calls" || exit 1
-echo MOON_ALLOWED_STEAM_IDS=76561198000000000 > "$repo/.server.env"
-echo MOON_ALLOWED_STEAM_IDS= >> "$repo/.server.env"
-reason='Ambiguous allowlist' reject start
-sed -i '2d' "$repo/.server.env"
-for op in start status save stop; do bash moon.sh "$op" >/dev/null; done
-for suffix in 'up -d --build' 'entrypoint status' 'entrypoint save' 'yaml stop'; do
-    grep -q "compose -p moon-private-trial .*$suffix$" "$tmp/calls"
-done
+unset DOCKER_HOST MOON_LAN_IP
+python3 -c 'import zipfile,os; zipfile.ZipFile(os.environ["HOME"]+"/bundle.zip","w").writestr("VERSION.txt","0.2.7")'
+bash moon.sh prepare "$src" "$acf" <<< 76561198000000000 >/dev/null
+root=$HOME/.local/share/moon-trial-27596448
+reason='fresh trial' reject prepare "$src" "$acf"
+for op in start status save backup stop; do bash moon.sh "$op" >/dev/null; done
+grep -q '127.0.0.1:27026:27026/udp' "$tmp/calls"
+grep -q 'stop -t 150' "$tmp/calls"
+MOON_LAN_IP=0.0.0.0 reason="private LAN" reject start
+echo MOON_ALLOWED_STEAM_IDS= >> "$root/private.env"
+reason='Unexpected settings' reject start
+echo modified >> "$root/game/GameAssembly.dll"
+reason='FAILED' reject start
+[[ $(grep -c '^run ' "$tmp/calls") == 1 ]]
 echo 'Offline checks passed.'
