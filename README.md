@@ -2,7 +2,7 @@
 
 **Finish line** — A friend joins our shared Moon from another network while the owner's gaming PC is off. They clean a distinctive patch, sell dust and leave. After the Linux host reboots unattended, they can get back in and see the same terrain and balance. The owner can join alongside them using their usual Steam account. A failed update costs us no more than the agreed backup window.
 
-**Status · 23 December 2026** — Proposed roadmap. No server deployed. Recommended host for the first trial is the existing Linux PC. No purchase or deployment authorized.
+**Status · 23 December 2026** — Proposed roadmap. No server deployed. Home Linux selected for the first trial. [Run the host check](TRIAL.md) next. The 1.0.5 branch matches the server on paper. Actual host inventory, Steam account branch availability and live play remain unverified. No purchase or deployment made.
 
 ## Work backward from launch
 
@@ -35,8 +35,10 @@ Estimates checked 23 December 2026. Home examples use 730 hours and [Dominion's 
 
 ## Step 1 · Establish compatibility
 
+[SteamDB](https://steamdb.info/app/5335510/depots/) lists branch 1.0.5 at build 26317497. Selected hexonMD v0.1.0-alpha.2 for an isolated trial only. See [exact versions, setup and test limits](TRIAL.md). The default Steam build remains incompatible with that adapter.
+
 - [ ] Read the installed Steam build ID from the active library's `steamapps/appmanifest_5335510.acf` and the version shown in game. Repeat for the second player. Record OS and existing mods, especially any `version.dll`. Keep account details private.
-- [ ] Recheck [Steam announcements](https://steamcommunity.com/app/5335510/allnews/) for a supported dedicated host and both release feeds below for matching builds. Prefer official support if it now meets the finish line.
+- [x] Recheck [Steam announcements](https://steamcommunity.com/app/5335510/allnews/) for a supported dedicated host and both release feeds below for matching builds. Prefer official support if it now meets the finish line.
 - [ ] Record one candidate with game version and build ID, server tag, client tag, loader or patcher versions if applicable, download sources and checksums. Confirm each player can install and remove the client component without losing their original setup.
 - [ ] Confirm the permitted source of the Windows game files and whether the host needs another paid license. The Docker project describes importing owned files and using anonymous server authentication. That does not grant access to the game download. Plan for one licensed account per player. Do not purchase another copy on speculation.
 
@@ -63,4 +65,4 @@ Steam lists **1.1.2** on the [community hub](https://steamcommunity.com/app/5335
 
 ## Scope
 
-This outline follows [MAPSL project bootstrap](https://github.com/BigCatMellow/MAPSL/blob/main/playbook/PROJECT_BOOTSTRAP.md). It covers planning for a private shared world. It authorizes no purchases, machine changes, public network exposure, credential use or live save migration. Start with a fresh test world and keep any existing world untouched.
+This project follows [MAPSL project bootstrap](https://github.com/BigCatMellow/MAPSL/blob/main/playbook/PROJECT_BOOTSTRAP.md). It covers planning for a private shared world. Work to date covers research, trial tooling and offline verification. Spending, public exposure and live save migration remain outside scope. Start with a fresh test world and keep any existing world untouched.
