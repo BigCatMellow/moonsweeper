@@ -1,81 +1,83 @@
-# Home trial · operating guide
+# Current Steam build · private trial
 
-**Next action** — Run the read-only host check on the Linux PC. No administrator access is needed to inspect it. From a terminal in your home directory, use a fresh checkout or open the existing repo.
+Use the **public branch only**. On December 23, 2026 the target was 1.1.2, build 27596448. Compare the installed build with [SteamDB](https://steamdb.info/app/5335510/depots/) before testing. If Steam advances, stop and verify compatibility with the new release. Never switch to an older branch.
 
-```bash
-git clone https://github.com/BigCatMellow/moonsweeper.git
-```
+## Linux host
 
-```bash
-cd moonsweeper
-```
+From the updated repository on your Linux PC run the read-only check.
 
 ```bash
 bash moon.sh check
 ```
 
-Share only the OS, CPU, RAM, disk, idle action and tool results. Unknown idle action requires checking desktop power settings. Confirm the computer stays awake on AC. The target is x86-64 Linux with Git, Python 3, local Docker Engine and Compose v2. Ubuntu is the upstream test platform. Mint remains unverified. The inventory cannot prove player capacity.
+The trial assumes local x86-64 Docker with standard UID mapping and Linux user 1000. Confirm the PC stays awake on AC. Check that there is room for a duplicate game installation, image, Wine prefix and backups.
 
-## Exact match for a disposable test
-
-[SteamDB branches](https://steamdb.info/app/5335510/depots/) listed public build 27596448 and branch 1.0.5 build 26317497 on December 23, 2026. Only the latter matches [hexonMD v0.1.0-alpha.2](https://github.com/hexonMD/moon-sweepers-dedicated-server/releases/tag/v0.1.0-alpha.2). The script checks the upstream commit 5132f8a5e755da84b3eb62279f32c951badf972d and the [upstream game fingerprint](https://github.com/hexonMD/moon-sweepers-dedicated-server/blob/5132f8a5e755da84b3eb62279f32c951badf972d/scripts/server_setup.py). No separate BepInEx loader is needed for this route.
-
-Use the Steam version selector on an isolated licensed test installation. Confirm 1.0.5 is selectable on each account and verify build 26317497 in the Steam app manifest. If unavailable, stop. Keep newer worlds and cloud saves out of the trial. Never load a newer world on this branch. Keep the original installation intact. Each player needs their own licensed copy. The host imports owned files without signing in to Steam.
-
-Copy only the clean Windows game folder to a private location on the Linux PC outside both repositories. The example assumes ~/Moon Sweepers. Keep it there for restarts. Check the copy before client mods are installed.
+Close the game. Privately copy the clean Windows Steam folder and its matching steamapps/appmanifest_5335510.acf from the same library to the Linux PC. The manifest can contain account information. Keep both outside Git. Example paths below assume both are under your home directory.
 
 ```bash
-bash moon.sh game "$HOME/Moon Sweepers"
+game="$HOME/Moon Sweepers"
 ```
-
-## Private startup
-
-Use a fresh trial project and volume. If an earlier moon-private-trial deployment exists, inspect it before proceeding. Prepare downloads the pinned source, prompts for comma-separated player SteamID64s and generates a private password. No inbound ports need to be forwarded. Never share the environment file, raw status or credentials in issues or chat.
 
 ```bash
-bash moon.sh prepare "$HOME/Moon Sweepers"
+acf="$HOME/appmanifest_5335510.acf"
 ```
+
+```bash
+bash moon.sh game "$game" "$acf"
+```
+
+The manifest check cannot establish binary provenance. Verify Steam files and confirm 1.1.2 in game on each PC. A matching manifest from another installation is insufficient.
+
+## Isolated setup
+
+Review the [third-party release](https://github.com/MarsPatrick/moon-sweepers-dedicated-server/releases/tag/v0.2.7) before using it. The following downloads both archives and checks their publisher-provided SHA-256 files. These detect corruption but cannot establish publisher trust. It builds the image, copies the game into a separate writable directory, prompts for allowed SteamID64s and generates a private join password. The upstream entrypoint downloads BepInEx be.793 at runtime. With the copied executable present it skips SteamCMD login. Stop if prompted for Steam credentials.
+
+```bash
+bash moon.sh prepare "$game" "$acf"
+```
+
+Keep ~/.local/share/moon-trial-27596448 private. It contains private.env, the client ZIP, game copy and persistent data. Never share raw logs, IDs, manifests or environment files.
+
+## Boot test
 
 ```bash
 bash moon.sh start
 ```
 
 ```bash
+bash moon.sh logs
+```
+
+```bash
 bash moon.sh status
 ```
 
-Require ready=true, a heartbeat at most 15 seconds old and a current anonymous server ID. Check the world slot. The join password is in ~/.local/share/moon-private-trial/upstream/.server.env. Give invited players the password and current server ID privately. Recheck the ID after a restart.
+Require READY, game version 1.1.2, the intended new world and an active Steam server. The default UDP bindings are loopback only. Stop before changing bindings.
 
-## Windows players
+```bash
+bash moon.sh stop
+```
 
-Use the packaged client from the matching release and its [installer instructions](https://github.com/hexonMD/moon-sweepers-dedicated-server/tree/5132f8a5e755da84b3eb62279f32c951badf972d#connect-each-windows-player). Close the game first. Check for an existing version.dll or BepInEx and stop if present. Use the test folder and current ID. Join through the desktop shortcut. Use the installer's Shortcut action after an ID change and Uninstall to remove the module before switching versions. Test a wrong password and a nonmember before accepting the session.
+## Private LAN and persistence
 
-## Persistence and shutdown
+On a trusted network with no router forwarding, substitute the Linux PC's actual private IPv4 address. This explicitly binds UDP 27025 and 27026 on that interface. Skip this step on shared or untrusted networks.
 
-Record a distinctive cleaned area and the balance, then disconnect.
+```bash
+MOON_LAN_IP=192.168.1.50 bash moon.sh start
+```
+
+Check readiness again. Each licensed Windows player needs the verified moon-client.zip from this trial. Use a clean separate test installation and follow the [fork's client instructions](https://github.com/MarsPatrick/moon-sweepers-dedicated-server/tree/v0.2.7). Keep the original installation and worlds untouched. Select JOIN SERVER → Add server and enter the Linux PC address with query port 27026. Test wrong-password and nonmember rejection. Then join with an allowed account, clean a recognizable patch and record the balance.
 
 ```bash
 bash moon.sh save
 ```
 
 ```bash
-bash moon.sh status
+bash moon.sh backup
 ```
 
-Confirm a new successful save with save_pending=false and save_failed=false. A queued request alone proves nothing.
+Check logs for SAVED and BACKUP. Stop gracefully and verify the backup under data/backups. Repeat the LAN start and rejoin to verify progress. Retire the client by switching back to the untouched install. This trial does not enable automatic restart or remote exposure. Off-site access, concurrent play, off-host restore and unattended reboot remain separate roadmap checks.
 
-```bash
-bash moon.sh stop
-```
+## Verification limits
 
-Allow 180 seconds and verify a fresh archive under /data/backups in the container volume. If the wrapper is unavailable, confirm the exact container name locally with docker ps before using this emergency graceful stop.
-
-```bash
-docker stop -t 180 moon-private-trial-server-1
-```
-
-Repeat start and status, reconnect and compare the same area and balance. Never remove the volume. Follow the [upstream recovery notes](https://github.com/hexonMD/moon-sweepers-dedicated-server/blob/5132f8a5e755da84b3eb62279f32c951badf972d/SERVER.md) for a separate restore drill. Stop-time archives share a disk with the world. Hourly off-host recovery, unattended reboot and simultaneous play remain unproven.
-
-## Evidence
-
-Run bash test.sh for offline regression checks. It uses temporary fixtures, simulated Docker and Git, and a simulated matching digest for positive paths. No live game, connection, image build or backup is tested. Record only redacted outcomes against the [roadmap](README.md).
+Run `bash test.sh` for offline regression checks. Simulated downloads, Docker commands and placeholder game files test wrapper behavior only. The real packages, runtime downloads, host and multiplayer session have not been exercised here.
