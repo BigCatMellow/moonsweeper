@@ -2,7 +2,7 @@
 
 **Finish line** — A friend joins our shared Moon from another network while the owner's gaming PC is off. They clean a distinctive patch, sell dust and leave. After the Linux host reboots unattended, they can get back in and see the same terrain and balance. The owner can join alongside them using their usual Steam account. A failed update costs us no more than the agreed backup window.
 
-**Status · 23 December 2026** — Proposed roadmap. No server deployed. Home Linux selected for the first trial. [Run the host check](TRIAL.md) next. The 1.0.5 branch matches the server on paper. Actual host inventory, Steam account branch availability and live play remain unverified. No purchase or deployment made.
+**Status · 23 December 2026** — Current public Steam version required. Home Linux selected. [Trial guide](TRIAL.md) updated for 1.1.2. No deployment or purchase. Live compatibility remains unverified.
 
 ## Work backward from launch
 
@@ -35,23 +35,11 @@ Estimates checked 23 December 2026. Home examples use 730 hours and [Dominion's 
 
 ## Step 1 · Establish compatibility
 
-[SteamDB](https://steamdb.info/app/5335510/depots/) lists branch 1.0.5 at build 26317497. Selected hexonMD v0.1.0-alpha.2 for an isolated trial only. See [exact versions, setup and test limits](TRIAL.md). The default Steam build remains incompatible with that adapter.
-
-- [ ] Read the installed Steam build ID from the active library's `steamapps/appmanifest_5335510.acf` and the version shown in game. Repeat for the second player. Record OS and existing mods, especially any `version.dll`. Keep account details private.
-- [x] Recheck [Steam announcements](https://steamcommunity.com/app/5335510/allnews/) for a supported dedicated host and both release feeds below for matching builds. Prefer official support if it now meets the finish line.
-- [ ] Record one candidate with game version and build ID, server tag, client tag, loader or patcher versions if applicable, download sources and checksums. Confirm each player can install and remove the client component without losing their original setup.
-- [ ] Confirm the permitted source of the Windows game files and whether the host needs another paid license. The Docker project describes importing owned files and using anonymous server authentication. That does not grant access to the game download. Plan for one licensed account per player. Do not purchase another copy on speculation.
-
-**Decision** — If supported versions match, proceed to a disposable trial once implementation is authorized. If they differ, check for an officially available matching Steam branch usable by everyone. Treat older gameplay as a separate choice. Never force a version check, downgrade a live save or silently commit the crew to an older release. If no acceptable match exists, record the missing build pair and revisit on a compatible release. Developing a port would be a separate project.
-
-## Candidate routes
-
-Steam lists **1.1.2** on the [community hub](https://steamcommunity.com/app/5335510/). Both projects below document **1.0.5**. These are upstream reports. Neither route has passed our tests.
-
-| Candidate | Why try it | What could rule it out |
-|---|---|---|
-| [hexonMD](https://github.com/hexonMD/moon-sweepers-dedicated-server) · [releases](https://github.com/hexonMD/moon-sweepers-dedicated-server/releases) | First choice if compatible. Ubuntu x86-64, Docker Compose and Wine, CPU only. Steam relay uses a server Steam ID and password with no published inbound ports by default. | Specifies build 26317497. Each PC needs its matching module. Upstream reports one live player. Simultaneous clients and the live password prompt still need proof. Check for ID changes on restart. |
-| [MystifiedSky](https://github.com/MystifiedSky/moon-sweepers-dedicated-server) · [releases](https://github.com/MystifiedSky/moon-sweepers-dedicated-server/releases) | Fallback if compatible and the first option fails. In-game browser, Wine and Xvfb on Linux, matching client and server with BepInEx and game patcher. | Verify Linux startup and remote UDP query reachability. Configure access restrictions before remote testing. Never reuse the other route's connection instructions. |
+- [x] Identify the [public Steam build](https://steamdb.info/app/5335510/depots/) and a matching release. The target is Moon Sweepers 1.1.2, build 27596448. Recheck before deployment. Never downgrade.
+- [x] Verify [MarsPatrick v0.2.7](https://github.com/MarsPatrick/moon-sweepers-dedicated-server/releases/tag/v0.2.7) maps to commit `0e7f9d972c722be5a466a7f7d135605c44fc0683` and [release workflow 7](https://github.com/MarsPatrick/moon-sweepers-dedicated-server/actions/runs/51239056988) succeeded. Use this fork's packages directly. Its README download link points to a different repository.
+- [x] Review the [entrypoint](https://github.com/MarsPatrick/moon-sweepers-dedicated-server/blob/v0.2.7/docker/entrypoint.sh). An owned Windows copy can be staged privately without the SteamCMD login route. Each player needs their own license. No extra purchase planned.
+- [ ] Verify installed builds and downloaded checksums on the actual machines. Check the clean Windows copies and matching client module. If the public build changes, re-evaluate the adapter before updating the pin.
+- [ ] Confirm the exact build working on our host. The [maintainer](https://github.com/MarsPatrick/moon-sweepers-dedicated-server/tree/v0.2.7) reports one Linux Docker join with a Proton client on 1.1.2. Exact hotfix compatibility and two simultaneous players require local proof.
 
 ## Build and operate after compatibility passes
 
@@ -59,7 +47,7 @@ Steam lists **1.1.2** on the [community hub](https://steamcommunity.com/app/5335
 
 **Step 4 · Validate the host.** Run a proposed 60-minute session at target concurrency including busy cleaning and selling. Measure peak memory, CPU saturation, disk growth, disconnects and visible delays. Require no crashes, unexplained disconnects or divergent progress. Keep the home host if it passes and can stay online. Consider a short billed VPS trial for capacity, connectivity or uptime problems. Size it from those measurements, obtain a spending limit first and repeat steps 2–5 there. A VPS cannot fix a build mismatch.
 
-**Step 5 · Recovery drill.** Proposed target is at most one hour of lost progress and recovery within 30 minutes. Schedule verified, consistent off-host backups accordingly. Clean-stop archives alone leave long sessions exposed. Alert on stale backups, failed saves, low disk or repeated restart failures. Test an interrupted session on disposable data and time the restore. Stage upgrades against a copy, retaining the prior binaries, configuration and matching pre-upgrade save together. Rehearse rollback before using a valued world. If the server ID rotates, provide a private way for players to find the new ID without waiting for the owner.
+**Step 5 · Recovery drill.** Proposed target is at most one hour of lost progress and recovery within 30 minutes. Schedule verified, consistent off-host backups accordingly. Clean-stop archives alone leave long sessions exposed. Alert on stale backups, failed saves, low disk or repeated restart failures. Test an interrupted session on disposable data and time the restore. Stage upgrades against a copy, retaining the prior binaries, configuration and matching pre-upgrade save together. Rehearse rollback before using a valued world. Keep the private query address stable across restarts.
 
 **Step 6 · Release evidence.** Provide a short player guide covering install, join, rejoin and uninstall, plus an operator guide covering startup, health, saves, restore and rollback. For each step record date, build set, host type, expected result, actual result, redacted evidence and pass or blocker. Retest affected steps after changes. Only mark the server live when the final scenario passes on the chosen host.
 
