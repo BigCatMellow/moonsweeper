@@ -2,11 +2,11 @@
 
 **Finish line** — A friend joins our shared Moon from another network while the owner's gaming PC is off. They clean a distinctive patch, sell dust and leave. After the Linux host reboots unattended, they can get back in and see the same terrain and balance. The owner can join alongside them using their usual Steam account. A failed update costs us no more than the agreed backup window.
 
-**Status · 23 December 2026** — Proposed roadmap. No server deployed. First unresolved dependency is a matching game, client module and server build. No hosting purchase planned for the trial.
+**Status · 23 December 2026** — Proposed roadmap. No server deployed. Recommended host for the first trial is the existing Linux PC. No purchase or deployment authorized.
 
 ## Work backward from launch
 
-Read down to see what each outcome depends on. Execute from **1** upward. Two concurrent players is the proposed minimum test. Raise it to the intended crew size before claiming greater capacity.
+Read down to see what each outcome depends on. Execute from **0** upward. Two concurrent players is the proposed minimum test. Raise it to the intended crew size before claiming greater capacity.
 
 | Step | What must be true | Proof needed before moving up |
 |---|---|---|
@@ -16,14 +16,29 @@ Read down to see what each outcome depends on. Execute from **1** upward. Two co
 | **3 · Persist** | The server owns the world independently of any client. | One client joins a disposable world, makes a visible change and disconnects. Confirm save completion, cleanly stop, recreate the service with the same data and verify the change after rejoining. |
 | **2 · Start headless** | A repeatable Linux install can load a world without a player login. | Start on a clean test directory without a monitor or Steam desktop. Record the loaded build, world, Steam registration and connection method. A running container alone fails this check. |
 | **1 · Establish compatibility** | All machines can obtain a supported combination. | Record exact builds, source links, install requirements and the selected route. Resolve any mismatch before provisioning. |
+| **0 · Choose host** | A candidate fits the budget and availability goal. | Compare recurring cost and upkeep. Record the initial choice and what would change it. |
 
-## First work session · Step 1
+## Step 0 · Choose where to host
+
+**Start at home.** For a small private crew, the existing Linux PC avoids a recurring bill while we test the experimental server. A self-managed VPS still requires the same installation, updates, troubleshooting and save recovery. Its main advantage is that friends can play through home power or internet outages.
+
+| Option | Monthly cost | Decision |
+|---|---|---|
+| Existing Linux PC | About $2.34–$5.26 for an extra 20–40 W around the clock | Preferred if it can stay awake, connected and available without disrupting other uses. |
+| [OVHcloud US VPS-2](https://us.ovhcloud.com/vps/) | From $8.50 for 4 vCores, 8 GB RAM, 75 GB NVMe | First rental candidate if testing shows adequate headroom. |
+| OVHcloud US VPS-3 | From $12.32 for 6 vCores, 12 GB RAM, 100 GB NVMe | Consider if measured memory demand warrants it. |
+
+Estimates checked 23 December 2026. Home examples use 730 hours and [Dominion's typical Virginia residential rate](https://www.dominionenergy.com/virginia/rates-and-tariffs/off-peak-plan) of $0.16–$0.18/kWh. Measure extra wall power over normal use, including any time the machine would otherwise be off. Rental rates are advertised starting prices. Confirm monthly term, region, taxes, backup costs and renewal total before committing. Neither plan has been benchmarked for this game.
+
+- [ ] Inventory the available Linux machine's architecture, OS, CPU, free RAM, disk, available container runtime and sleep settings. Record actual values before estimating capacity.
+- [ ] Confirm unattended uptime and whether home outages are acceptable. If the machine cannot stay on or the crew needs independence from the home connection, select a VPS provisionally. Otherwise keep the home choice. Check compatibility before paying either way.
+
+## Step 1 · Establish compatibility
 
 - [ ] Read the installed Steam build ID from the active library's `steamapps/appmanifest_5335510.acf` and the version shown in game. Repeat for the second player. Record OS and existing mods, especially any `version.dll`. Keep account details private.
 - [ ] Recheck [Steam announcements](https://steamcommunity.com/app/5335510/allnews/) for a supported dedicated host and both release feeds below for matching builds. Prefer official support if it now meets the finish line.
 - [ ] Record one candidate with game version and build ID, server tag, client tag, loader or patcher versions if applicable, download sources and checksums. Confirm each player can install and remove the client component without losing their original setup.
 - [ ] Confirm the permitted source of the Windows game files and whether the host needs another paid license. The Docker project describes importing owned files and using anonymous server authentication. That does not grant access to the game download. Plan for one licensed account per player. Do not purchase another copy on speculation.
-- [ ] Inventory the available Linux machine's architecture, OS, CPU, free RAM, disk, available container runtime and sleep settings. Record actual values before estimating capacity.
 
 **Decision** — If supported versions match, proceed to a disposable trial once implementation is authorized. If they differ, check for an officially available matching Steam branch usable by everyone. Treat older gameplay as a separate choice. Never force a version check, downgrade a live save or silently commit the crew to an older release. If no acceptable match exists, record the missing build pair and revisit on a compatible release. Developing a port would be a separate project.
 
@@ -38,9 +53,9 @@ Steam lists **1.1.2** on the [community hub](https://steamcommunity.com/app/5335
 
 ## Build and operate after compatibility passes
 
-**Steps 2–3 · Trial.** Start with existing hardware if available. Use an isolated service account, read-only source files where supported, private configuration and persistent storage with one writer per world. Document the pinned installation, readiness check, graceful stop and restart. Keep game files, saves, passwords, player IDs, connection details and raw logs outside this public repository.
+**Steps 2–3 · Trial.** Use the host selected in step 0. Use an isolated service account, read-only source files where supported, private configuration and persistent storage with one writer per world. Document the pinned installation, readiness check, graceful stop and restart. Keep game files, saves, passwords, player IDs, connection details and raw logs outside this public repository.
 
-**Step 4 · Hosting decision.** Run a proposed 60-minute session at target concurrency including busy cleaning and selling. Measure peak memory, CPU saturation, disk growth, disconnects and visible delays. Require no crashes, unexplained disconnects or divergent progress. Keep the home host if it passes and can stay online. Consider a short billed VPS trial only for measured capacity, connectivity or uptime problems. Size it from those measurements, obtain a spending limit first and repeat steps 2–5 there. A VPS cannot fix a build mismatch.
+**Step 4 · Validate the host.** Run a proposed 60-minute session at target concurrency including busy cleaning and selling. Measure peak memory, CPU saturation, disk growth, disconnects and visible delays. Require no crashes, unexplained disconnects or divergent progress. Keep the home host if it passes and can stay online. Consider a short billed VPS trial for capacity, connectivity or uptime problems. Size it from those measurements, obtain a spending limit first and repeat steps 2–5 there. A VPS cannot fix a build mismatch.
 
 **Step 5 · Recovery drill.** Proposed target is at most one hour of lost progress and recovery within 30 minutes. Schedule verified, consistent off-host backups accordingly. Clean-stop archives alone leave long sessions exposed. Alert on stale backups, failed saves, low disk or repeated restart failures. Test an interrupted session on disposable data and time the restore. Stage upgrades against a copy, retaining the prior binaries, configuration and matching pre-upgrade save together. Rehearse rollback before using a valued world. If the server ID rotates, provide a private way for players to find the new ID without waiting for the owner.
 
